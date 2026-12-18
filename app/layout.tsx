@@ -1,6 +1,7 @@
 import type React from "react"
 import { Archivo, Space_Grotesk } from "next/font/google"
 import type { Metadata } from "next"
+import { Analytics } from "@vercel/analytics/react"
 import "./globals.css"
 
 const archivo = Archivo({
@@ -18,7 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rafaelabril.com"),
+  metadataBase: new URL("https://rafaelabril.vercel.app"),
   alternates: { canonical: "/" },
   title: "Raphaël Saint-Aubert Abril — Sr. Product Manager & Digital Experience Designer",
   description:
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://rafaelabril.com",
+    url: "https://rafaelabril.vercel.app",
     title: "Raphaël Saint-Aubert Abril — Sr. Product Manager & Digital Experience Designer",
     description:
       "Sr. Product Manager with 10+ years of experience in B2B services and payment providers.",
@@ -93,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@type": "Person",
               name: "Raphaël Saint-Aubert Abril",
               jobTitle: "Sr. Product Manager",
-              url: "https://rafaelabril.com",
+              url: "https://rafaelabril.vercel.app",
               sameAs: [
                 "https://linkedin.com/in/raphaelsaintaubert",
                 "https://github.com/RafaelAbril",
@@ -102,6 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {children}
+        <Analytics />
       </body>
     </html>
   )

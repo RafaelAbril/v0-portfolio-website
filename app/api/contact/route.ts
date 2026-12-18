@@ -1,13 +1,39 @@
 import { NextResponse } from "next/server"
 
-// Simple in-memory rate limit: 5 requests per 10 minutes per IP (best effort on serverless).
-const WINDOW_MS = 10 * 60 * 1000
+// 5 requests per 10 minutes per IP. A process-local Map is best effort only
+// on serverless; when Upstash REST env vars are present, use Redis instead.
+const WINDOW_SECONDS = 10 * 60
 const MAX_REQUESTS = 5
 const hits = new Map<string, number[]>()
 
-function rateLimited(ip: string) {
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN
+
+async function rateLimited(ip: string): Promise<boolean> {
+  if (redisUrl && redisToken) {
+    try {
+      const key = `contact:rate:${ip}`
+      const res = await fetch(`${redisUrl}/pipeline`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${redisToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          ["INCR", key],
+          ["EXPIRE", key, WINDOW_SECONDS, "NX"],
+        ]),
+      })
+      if (!res.ok) return false // fail open: never block a real message
+      const result = (await res.json()) as Array<{ result?: number }>
+      return (result[0]?.result ?? 0) > MAX_REQUESTS
+    } catch {
+      return false
+    }
+  }
+
   const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_SECONDS * 1000)
   recent.push(now)
   hits.set(ip, recent)
   return recent.length > MAX_REQUESTS
@@ -18,9 +44,10 @@ const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max)
 
 export async function POST(request: Request) {
   const webhookUrl = process.env.CARGO_WEBHOOK_URL
+  const cargoToken = process.env.CARGO_API_TOKEN
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
 
-  if (rateLimited(ip)) {
+  if (await rateLimited(ip)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 })
   }
 
@@ -67,10 +94,28 @@ export async function POST(request: Request) {
     created_at: new Date().toISOString(),
   }
 
+  // Cargo accepts the token as an Authorization: Basic header as well as a
+  // ?token= query param. Send it as a header so the secret never appears in
+  // fetch URLs or logs. Works with the existing CARGO_WEBHOOK_URL unchanged;
+  // CARGO_API_TOKEN is an optional fallback for tokenless URLs.
+  let deliveryUrl = webhookUrl
+  const headers: Record<string, string> = { "Content-Type": "application/json" }
   try {
-    const res = await fetch(webhookUrl, {
+    const parsed = new URL(deliveryUrl)
+    const token = parsed.searchParams.get("token") ?? cargoToken
+    if (token) {
+      headers.Authorization = `Basic ${token}`
+      parsed.searchParams.delete("token")
+      deliveryUrl = parsed.toString()
+    }
+  } catch {
+    // Keep the configured URL as-is if it is not fully qualified.
+  }
+
+  try {
+    const res = await fetch(deliveryUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload),
     })
     if (!res.ok) {
