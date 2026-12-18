@@ -51,20 +51,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Service unavailable" }, { status: 503 })
   }
 
+  // Cargo's ingest webhook takes one flat object (or a flat array). It does
+  // not unwrap an envelope such as { records: [...] } — that would create a
+  // single useless row with a stringified "records" column. Do not send an
+  // id either: Cargo generates _ingest_id server-side and rejects inserts
+  // that carry one.
   const payload = {
-    records: [
-      {
-        id: `contact_${Date.now()}`,
-        name,
-        email,
-        company,
-        message,
-        utm_source: clean(body.utm_source, 100),
-        utm_medium: clean(body.utm_medium, 100),
-        utm_campaign: clean(body.utm_campaign, 100),
-        created_at: new Date().toISOString(),
-      },
-    ],
+    name,
+    email,
+    company,
+    message,
+    utm_source: clean(body.utm_source, 100),
+    utm_medium: clean(body.utm_medium, 100),
+    utm_campaign: clean(body.utm_campaign, 100),
+    created_at: new Date().toISOString(),
   }
 
   try {
