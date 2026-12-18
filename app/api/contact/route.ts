@@ -92,6 +92,12 @@ export async function POST(request: Request) {
     utm_medium: clean(body.utm_medium, 100),
     utm_campaign: clean(body.utm_campaign, 100),
     created_at: new Date().toISOString(),
+    // The Cargo model also carries empty custom__* columns that the UI shows;
+    // populate them so the table doesn't display null cells.
+    custom__name: name,
+    custom__email: email,
+    custom__company: company,
+    custom__message: message,
   }
 
   // Cargo accepts the token as an Authorization: Basic header as well as a
