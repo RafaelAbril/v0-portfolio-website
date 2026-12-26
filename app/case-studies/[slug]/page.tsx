@@ -22,6 +22,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${caseStudy.title} - ${caseStudy.subtitle} | Raphaël Saint-Aubert`,
     description: caseStudy.overview,
+    keywords: [
+      caseStudy.title,
+      caseStudy.role,
+      "product management case study",
+      ...(caseStudy.technologies || []),
+    ],
+    alternates: { canonical: `https://rafaelabril.vercel.app/case-studies/${slug}` },
+    openGraph: {
+      type: "article",
+      title: `${caseStudy.title} - ${caseStudy.subtitle}`,
+      description: caseStudy.overview,
+      url: `https://rafaelabril.vercel.app/case-studies/${slug}`,
+      images: caseStudy.hero
+        ? [{ url: caseStudy.hero, width: 1200, height: 630, alt: `${caseStudy.title} case study` }]
+        : [{ url: "/og-image.jpg", width: 1200, height: 630, alt: `${caseStudy.title} case study` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${caseStudy.title} - ${caseStudy.subtitle}`,
+      description: caseStudy.overview,
+    },
   }
 }
 
@@ -34,15 +55,63 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   }
 
   const testimonial = (caseStudy as typeof caseStudy & { testimonial?: { quote: string; author: string } }).testimonial
+  const url = `https://rafaelabril.vercel.app/case-studies/${slug}`
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: `${caseStudy.title} — ${caseStudy.subtitle}`,
+    description: caseStudy.overview,
+    image: caseStudy.hero
+      ? `https://rafaelabril.vercel.app${caseStudy.hero}`
+      : "https://rafaelabril.vercel.app/og-image.jpg",
+    datePublished: caseStudy.period,
+    author: {
+      "@type": "Person",
+      name: "Raphaël Saint-Aubert Abril",
+      url: "https://rafaelabril.vercel.app",
+      jobTitle: "Sr. Product Manager",
+    },
+    publisher: {
+      "@type": "Person",
+      name: "Raphaël Saint-Aubert Abril",
+      url: "https://rafaelabril.vercel.app",
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    about: caseStudy.company,
+    keywords: (caseStudy.technologies || []).join(", "),
+    inLanguage: "en",
+  }
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://rafaelabril.vercel.app/" },
+      { "@type": "ListItem", position: 2, name: "Case Studies", item: "https://rafaelabril.vercel.app/case-studies" },
+      { "@type": "ListItem", position: 3, name: caseStudy.title, item: url },
+    ],
+  }
 
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-16 gap-4">
             <Link href="/" className="text-lg font-bold text-primary hover:text-primary/80 transition-colors">
               ← Back to Portfolio
+            </Link>
+            <Link href="/case-studies" className="text-sm font-medium text-slate-600 hover:text-primary">
+              All Case Studies
             </Link>
           </div>
         </div>
@@ -51,6 +120,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       {/* Hero Section */}
       <section className="pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-50 to-slate-100">
         <div className="max-w-4xl mx-auto">
+          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-6 flex items-center gap-2">
+            <Link href="/" className="hover:text-primary">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/case-studies" className="hover:text-primary">Case Studies</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-slate-800">{caseStudy.title}</span>
+          </nav>
           <div className="flex items-center gap-4 mb-6">
             <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-white shadow-sm">
               <Image
@@ -190,11 +266,31 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               Get in Touch
             </Link>
             <Link
-              href="/"
+              href="/case-studies"
               className="inline-flex items-center justify-center px-8 py-3 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-medium transition-colors duration-200"
             >
-              View All Projects
+              View All Case Studies
             </Link>
+          </div>
+
+          <div className="mt-12 pt-8 border-t border-slate-200 text-left">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 mb-4">
+              More Case Studies
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {caseStudies
+                .filter((study) => study.slug !== slug)
+                .map((study) => (
+                  <Link
+                    key={study.slug}
+                    href={`/case-studies/${study.slug}`}
+                    className="p-4 rounded-lg border border-slate-200 hover:border-primary transition-colors"
+                  >
+                    <span className="font-semibold text-primary block">{study.title}</span>
+                    <span className="text-sm text-slate-600 line-clamp-2">{study.subtitle}</span>
+                  </Link>
+                ))}
+            </div>
           </div>
         </div>
       </section>
