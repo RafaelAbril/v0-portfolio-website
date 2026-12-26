@@ -1,24 +1,33 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
 
-const NAV_ITEMS = [
-  { id: "projects",     label: "Experience" },
-  { id: "skills",       label: "Skills" },
-  { id: "services",     label: "Services" },
-  { id: "photography",  label: "Photography" },
-  { id: "contact",      label: "Contact" },
+const SECTION_ITEMS = [
+  { id: "projects", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "services", label: "Services" },
+  { id: "photography", label: "Photography" },
+  { id: "contact", label: "Contact" },
+]
+
+const PAGE_LINKS = [
+  { href: "/case-studies", label: "Case Studies" },
+  { href: "/blog", label: "Blog" },
 ]
 
 const Navigation = () => {
   const [activeSection, setActiveSection] = useState("")
   const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
+  const router = useRouter()
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20)
 
-      const current = NAV_ITEMS.find(({ id }) => {
+      const current = SECTION_ITEMS.find(({ id }) => {
         const el = document.getElementById(id)
         if (!el) return false
         const rect = el.getBoundingClientRect()
@@ -32,6 +41,10 @@ const Navigation = () => {
   }, [])
 
   const scrollToSection = (sectionId: string) => {
+    if (pathname !== "/") {
+      router.push(`/#${sectionId}`)
+      return
+    }
     const el = document.getElementById(sectionId)
     if (!el) return
     const top = el.getBoundingClientRect().top + window.scrollY - 64
@@ -51,19 +64,19 @@ const Navigation = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Wordmark */}
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          <Link
+            href="/"
             className="font-heading text-base font-800 tracking-tight text-[#0F172A] hover:text-[#0369A1] transition-colors duration-200 cursor-pointer"
             style={{ fontFamily: "var(--font-heading, 'Archivo', sans-serif)", fontWeight: 800 }}
-            aria-label="Scroll to top"
+            aria-label="Rafael Abril — Home"
           >
             Rafael Abril
-          </button>
+          </Link>
 
           {/* Links */}
           <div className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id
+            {SECTION_ITEMS.map((item) => {
+              const isActive = pathname === "/" && activeSection === item.id
               return (
                 <button
                   key={item.id}
@@ -85,6 +98,28 @@ const Navigation = () => {
                     />
                   )}
                 </button>
+              )
+            })}
+
+            {PAGE_LINKS.map((link) => {
+              const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`)
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`relative px-3 py-1.5 text-sm font-medium rounded transition-colors duration-200 ${
+                    isActive
+                      ? "text-[#0F172A]"
+                      : "text-[#64748B] hover:text-[#0F172A]"
+                  }`}
+                  style={{ fontFamily: "var(--font-body, 'Space Grotesk', sans-serif)" }}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-[#0369A1] rounded-full" />
+                  )}
+                </Link>
               )
             })}
 
