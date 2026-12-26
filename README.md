@@ -1,30 +1,44 @@
-# Portfolio website improvement
+# Raphaël Saint-Aubert Abril — Product Manager & Digital Experience Designer Portfolio
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
-
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/rafaelabrils-projects/v0-portfolio-website-improvement)
+[![Live site](https://img.shields.io/badge/Live-rafaelabril.vercel.app-black?style=for-the-badge&logo=vercel)](https://rafaelabril.vercel.app)
 [![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/projects/1yXOQHE1jjy)
 
 ## Overview
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+Portfolio website for **Raphaël Saint-Aubert Abril**, a Senior Product Manager and Digital Experience Designer based in **Paris, France**. Built with Next.js and automatically synced with [v0.app](https://v0.app) deployments.
+
+The site covers 10+ years of product strategy, frontend engineering, and customer experience work for B2B services, fintech, and payment providers — along with case studies, service offerings, a contact form, and insights.
+
+## Topics & Keywords
+
+`product-manager` · `product-management` · `digital-transformation` · `digital-strategy` · `ui-ux` · `frontend-engineering` · `fintech` · `payments` · `nextjs` · `portfolio` · `paris` · `france` · `saas`
+
+## Routes
+
+- `/` — Home, experience, skills, services, photography, contact
+- `/case-studies` — Case study index
+- `/case-studies/[slug]` — Individual case studies
+- `/blog` — Product management & payments articles
+- `/blog/[slug]` — Individual articles
+- `/payment/return` — Stripe checkout return
+- `/sitemap.xml`, `/robots.txt` — SEO crawl files
 
 ## Deployment
 
-Your project is live at:
+Live at **[https://rafaelabril.vercel.app](https://rafaelabril.vercel.app)**.
 
-**[https://vercel.com/rafaelabrils-projects/v0-portfolio-website-improvement](https://vercel.com/rafaelabrils-projects/v0-portfolio-website-improvement)**
+Environment variables required on Vercel:
+- `CARGO_WEBHOOK_URL` — Cargo ingest webhook (token is extracted into an Authorization header)
+- `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — shared rate limiting for `/api/contact` (optional; in-memory fallback when unset)
+- Stripe keys for the service checkout flow
+
+## Build locally
+
+```bash
+pnpm install
+pnpm build
+```
 
 ## Build your app
 
-Continue building your app on:
-
-**[https://v0.app/chat/projects/1yXOQHE1jjy](https://v0.app/chat/projects/1yXOQHE1jjy)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Continue building your app on **[v0.app](https://v0.app/chat/projects/1yXOQHE1jjy)** — changes are automatically pushed to this repository and deployed by Vercel.

@@ -1,0 +1,36 @@
+[
+  {
+    "slug": "product-organisation-audit-what-to-look-for",
+    "title": "Product Organisation Audit: What to Look For",
+    "excerpt": "A practical framework to assess product team structure, decision rights, and delivery flow before scaling your organisation.",
+    "date": "2026-01-15T10:00:00.000Z",
+    "author": "Raphaël Saint-Aubert Abril",
+    "categories": ["Product Management", "Product Strategy"],
+    "keywords": ["product organisation audit", "product management", "product team structure", "agile delivery"],
+    "readingTime": "5 min read",
+    "content": [
+      "Scaling a product organisation is rarely a headcount problem. More often, it is a clarity problem: unclear decision rights, overlapping ownership, and roadmaps that reflect stakeholder requests rather than customer outcomes.",
+      "A product organisation audit starts with three questions. First, can every team name the customer problem it owns and the metric that proves progress? Second, who makes trade-off decisions when scope, timeline, and quality collide? Third, how long does it take for a validated learning to reach production?",
+      "The answers usually surface in artefacts rather than org charts. Look at the last ten shipped features and ask which customer insight triggered each one. Review the backlog age distribution: a growing tail of untouched tickets is a signal of weak prioritisation, not low capacity.",
+      "Then map decision latency. In healthy organisations, product managers own the 'what' and 'why', engineering owns the 'how', and both share accountability for outcomes. When every decision escalates to a steering committee, delivery slows and accountability blurs.",
+      "Finally, pair quantitative signals with short stakeholder interviews. Numbers show where friction lives; conversations explain why. The output should be a small, sequenced set of changes — clarify one ownership boundary, retire one redundant ritual, instrument one outcome metric — rather than a large reorganisation that disrupts delivery for months."
+    ]
+  },
+  {
+    "slug": "designing-payment-flows-that-convert",
+    "title": "Designing Payment Flows That Convert",
+    "excerpt": "Lessons from B2B and fintech products on reducing friction in onboarding, integration, and transaction flows.",
+    "date": "2026-02-02T10:00:00.000Z",
+    "author": "Raphaël Saint-Aubert Abril",
+    "categories": ["Fintech", "Payments", "UX Design"],
+    "keywords": ["payment flows", "fintech", "payments UX", "B2B onboarding", "conversion optimisation"],
+    "readingTime": "6 min read",
+    "content": [
+      "Payment flows sit at the intersection of trust, compliance, and engineering constraints. Every extra field, redirect, or unclear error message costs conversion — but removing the wrong safeguard costs far more.",
+      "Start by separating the two distinct journeys most fintech products conflate: account activation and recurring transactions. Activation is a trust-building exercise where documented requirements, transparent status, and realistic time estimates matter more than speed alone. Recurring transactions must feel invisible: predictable, fast, and recoverable when something fails.",
+      "Instrument the funnel at a granular level. Track drop-off per step, error codes by payment method, and time-to-complete across devices or integration paths. Aggregate conversion rates hide the specific moments where users abandon.",
+      "Design failure states as carefully as success states. A declined payment should explain what happened in plain language, preserve the user's input, and offer a concrete next step. For API-driven products, structured error responses with stable codes and actionable messages reduce support volume more effectively than any documentation rewrite.",
+      "Finally, treat compliance as a design input rather than a late-stage blocker. When legal, risk, and product teams agree on the non-negotiable constraints up front, it becomes possible to simplify everything else with confidence."
+    ]
+  }
+]
